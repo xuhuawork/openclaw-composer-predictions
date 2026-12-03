@@ -48,6 +48,7 @@ export function mountPredictions(container, initial, settings) {
   const wrapper = el("div"); wrapper.className = "occp-mount";
   const native = el("div"); native.className = "occp-native-composer";
   const strip = el("div"); strip.dataset.composerPredictions = "";
+  const bar = el("div"); bar.className = "occp-bar";
   const toggle = button("data-prediction-toggle");
   const refresh = button("data-prediction-refresh");
   const chips = el("div"); chips.className = "occp-chips";
@@ -65,7 +66,8 @@ export function mountPredictions(container, initial, settings) {
   native.addEventListener("input", draftChanged, true);
   let renderedChoices, renderedLocale, phaseTimer;
   const doc = container.ownerDocument;
-  strip.append(toggle,status,chips,refresh,guard);
+  bar.append(toggle,status,refresh);
+  strip.append(bar,chips,guard);
   wrapper.append(native,strip);
   container.append(wrapper);
   const disposeNative = ctx.mountDefault(native);
@@ -117,12 +119,21 @@ export function mountPredictions(container, initial, settings) {
   }
   function chip(candidate, index) {
     const group = el("span"); group.className = "occp-chip-group";
-    const b = button("data-prediction-chip"); b.textContent = candidate.label;
+    const b = button("data-prediction-chip");
+    const display = (candidate.prompt || candidate.label || "").replace(/\s+/g, " ").trim();
+    const labelSpan = el("span", display); labelSpan.className = "occp-chip-text";
+    b.append(labelSpan);
     b.style.setProperty("--prediction-delay", index*28+"ms");
     b.setAttribute("aria-description",candidate.prompt);
     const tip = el("span"); tip.className = "occp-tooltip"; tip.setAttribute("aria-hidden","true");
     const meta = el("small",keyHint()+(index+1)+" · "+copy[locale].edit);
     tip.append(el("span",candidate.prompt),meta);
+    const syncOverflow = () => {
+      const over = labelSpan.scrollHeight > labelSpan.clientHeight + 1 || labelSpan.scrollWidth > labelSpan.clientWidth + 1;
+      group.dataset.overflow = over ? "true" : "false";
+    };
+    b.addEventListener("mouseenter", syncOverflow);
+    b.addEventListener("focus", syncOverflow);
     b.onclick = () => fill(candidate);
     group.append(b,tip);
     return group;
@@ -142,6 +153,7 @@ export function mountPredictions(container, initial, settings) {
       chips.replaceChildren(...choices.map(chip));
       renderedChoices = choices; renderedLocale = locale;
     }
+    chips.dataset.count = String(choices.length);
     for (const b of chips.querySelectorAll("button")) b.disabled = loading || !writable() || !!run || ctx.props.sending;
     chips.hidden = !enabled || !choices.length;
     refresh.hidden = !enabled || !writable();

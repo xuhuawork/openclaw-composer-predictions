@@ -66,8 +66,9 @@ test("bounds retained user/assistant text and sanitizes malformed predictions",(
   const chat=readTurn(messages,true).conversation;
   assert.ok(chat.replace(/(?:^|\n\n)(?:USER|ASSISTANT): /g,"").length<=12000);
   assert.ok(!chat.includes("marker0-"));
-  const r=parseSuggestions(JSON.stringify({suggestions:[{prompt:"x",label:"标签",kind:"unknown"},{prompt:"x"},{prompt:"a".repeat(241)},...fixture.suggestions]}));
+  const r=parseSuggestions(JSON.stringify({suggestions:[{prompt:"请检查导出后的全部字段和镜头时间码是否对齐。",label:"标签",kind:"unknown"},{prompt:"请检查导出后的全部字段和镜头时间码是否对齐。"},{prompt:"a".repeat(241)},...fixture.suggestions]}));
   assert.equal(r.length,3); assert.equal(r[0].kind,"ask");
+  assert.equal(r[0].label,"请检查导出后的全部字段和镜头时间码是否对齐。");
 });
 
 test("official SDK registers a scoped RPC; bounded input rejects browser draft injection",async()=>{

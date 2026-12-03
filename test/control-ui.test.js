@@ -47,7 +47,8 @@ test("built-in editor remains, opt-in generates, four controls only fill drafts"
     assert.equal(h.container.querySelector("textarea"),h.editor);
     assert.equal(h.state.request.length,0);
     h.toggle().click(); await tick();
-    assert.equal(h.chips()[0].textContent,"先验证结果");
+    assert.equal(h.chips()[0].textContent,"请核对导出的镜头表。");
+    assert.equal(h.container.querySelector(".occp-chips").dataset.count,"2");
     assert.match(h.chips()[0].nextElementSibling.textContent,/请核对导出的镜头表/);
     h.chips()[0].click();
     assert.deepEqual(h.state.writes,["请核对导出的镜头表。"]);
@@ -97,7 +98,7 @@ test("late results from a different session never render, no inference for a str
     old({ok:true,result:{...result,suggestions:[{...result.suggestions[0],label:"stale"}]}});
     await tick();assert.equal(h.chips().length,0);
     await wait(150);assert.equal(h.chips().length,0);
-    h.toggle().click();await tick();assert.equal(h.chips()[0].textContent,"先验证结果");
+    h.toggle().click();await tick();assert.equal(h.chips()[0].textContent,"请核对导出的镜头表。");
     const n=h.state.request.length;
     h.event({sessionKey:"agent:main:b",state:"delta",runId:"1"});
     assert.equal(h.chips().length,0);

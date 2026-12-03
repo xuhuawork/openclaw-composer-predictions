@@ -1,4 +1,4 @@
-# OpenClaw Composer Predictions v0.1.3
+# OpenClaw Composer Predictions v0.1.4
 
 OpenClaw 2026.12.1 原生 Control UI 输入框预测插件。建议只填入草稿，发送仍由用户操作。
 
@@ -18,7 +18,7 @@ v0.1.3 通过公开 registerGatewayMethod 注册 `openclaw-composer-predictions.
 先备份目标网关配置，再使用目标版本 CLI：
 
 ```sh
-openclaw plugins install ./openclaw-composer-predictions-0.1.3.tgz --force --accept-capabilities
+openclaw plugins install ./releases/openclaw-composer-predictions-0.1.4.tgz --force --accept-capabilities
 ```
 
 这两个标志分别确认已审阅本地包来源/替换旧包，以及声明的能力；它们不把插件标记为官方可信插件。重启目标网关后，在 Control UI「设置 → 插件 → 高级 → 自定义界面 → 消息编辑器」选择 Composer Predictions。返回聊天应用，点击输入预测开关。默认不开启；最近最多 6 条用户/助手可见文本送给网关配置模型（总长最多 12000 UTF-16 单位）。工具内容、思考内容与草稿不参与请求。

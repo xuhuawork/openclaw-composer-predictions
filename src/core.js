@@ -1,7 +1,5 @@
 // Adapted from xuhuawork/hermes-composer-predictions at 5e2eb53 (MIT).
 const MAX_CHOICES = 4
-const HAN_LABEL_LIMIT = 18
-const OTHER_LABEL_LIMIT = 48
 
 function messageText(message) {
   const value = message?.content ?? message?.text
@@ -47,11 +45,9 @@ function followUpInstructions(language) {
 Using only the visible conversation supplied below, offer ${MAX_CHOICES} distinct messages that the user could naturally send next. Return fewer if there are not that many useful, grounded choices; never pad the list.
 
 Rules:
-- Write every suggestion from the user's point of view.
-- Write both the label and the full prompt in ${target}. Do not switch to the assistant's language or the majority language of earlier turns.
-- Give each chip its own action and object: aim for 6–${HAN_LABEL_LIMIT} Chinese characters or 2–7 English words, or the equivalent in the user's language. Make labels distinguishable without their prompts.
-- Make the prompt a complete message the user can send on its own.
-- Keep each suggestion concise, specific, and useful.
+- Write every suggestion from the user's point of view in ${target}. Do not switch to the assistant's language or the majority language of earlier turns.
+- Each prompt is shown directly in a compact card and inserted as-is when clicked, so make it a complete, natural, self-contained sentence the user can send directly: aim for 15–42 Chinese characters or 8–22 English words (or the equivalent in the user's language).
+- Keep each suggestion concrete, specific to the conversation, and immediately actionable; avoid vague filler or redundant phrasing.
 - Mix clarification, refinement, concrete action and verification as appropriate. For a UI change, a useful verification can be a specific compatibility check (such as narrow-window wrapping, keyboard access or reduced motion). In other contexts verify something that matters to that task; never force a UI checklist.
 - Do not repeat requests already completed.
 - Never claim an action has already happened.
@@ -60,7 +56,7 @@ Rules:
 - Return strict JSON only, with no markdown fence or extra text.
 
 Schema:
-{"suggestions":[{"label":"...","prompt":"...","kind":"ask|refine|action|verify"}]}`
+{"suggestions":[{"prompt":"...","kind":"ask|refine|action|verify"}]}`
 }
 
 function readTurn(messages, scoped) {
@@ -104,19 +100,6 @@ function readTurn(messages, scoped) {
   return { conversation: selected.join('\n\n'), fingerprint }
 }
 
-function chipLabel(label, prompt) {
-  const supplied = typeof label === 'string' ? label.trim().replace(/\s+/g, ' ') : ''
-  // Preserve short legacy phrases verbatim. Clip long fallbacks at a word
-  // boundary where possible, or by Unicode code point for unspaced text.
-  const text = supplied || prompt.replace(/\s+/g, ' ')
-  const characters = Array.from(text)
-  const limit = /\p{Script=Han}/u.test(text) ? HAN_LABEL_LIMIT : OTHER_LABEL_LIMIT
-  if (characters.length <= limit) return text
-  const prefix = characters.slice(0, limit).join('')
-  const words = prefix.match(/^(.+)\s+\S*$/u)
-  return (words ? words[1] : prefix) + '…'
-}
-
 function parseSuggestions(raw) {
   let text = String(raw ?? '').trim()
 
@@ -140,10 +123,14 @@ function parseSuggestions(raw) {
   const suggestions = []
 
   for (const value of values) {
-    const candidate = typeof value === 'string' ? { text: value, kind: 'ask' } : value
-    const legacy = typeof candidate?.text === 'string' ? candidate.text.trim().replace(/\s+/g, ' ') : ''
-    const suggestion = typeof candidate?.prompt === 'string' ? candidate.prompt.trim() : legacy
-    const key = suggestion.replace(/\s+/g, ' ').toLocaleLowerCase()
+    const candidate = typeof value === 'string' ? { prompt: value, kind: 'ask' } : value
+    const legacy = typeof candidate?.text === 'string' ? candidate.text.trim() : ''
+    const fallback = typeof candidate?.label === 'string' ? candidate.label.trim() : ''
+    const suggestion = typeof candidate?.prompt === 'string' && candidate.prompt.trim()
+      ? candidate.prompt.trim()
+      : (legacy || fallback)
+    const display = suggestion.replace(/\s+/g, ' ')
+    const key = display.toLocaleLowerCase()
 
     if (!suggestion || suggestion.length > 240 || seen.has(key)) {
       continue
@@ -152,7 +139,7 @@ function parseSuggestions(raw) {
     seen.add(key)
     suggestions.push({
       id: `suggestion-${suggestions.length + 1}`,
-      label: chipLabel(candidate.label, suggestion),
+      label: display,
       prompt: suggestion,
       kind: ['ask', 'refine', 'action', 'verify'].includes(candidate?.kind) ? candidate.kind : 'ask'
     })

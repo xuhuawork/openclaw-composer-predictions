@@ -18,7 +18,7 @@
       transition: background-color 160ms cubic-bezier(.22,1,.36,1), color 160ms cubic-bezier(.22,1,.36,1), border-color 160ms cubic-bezier(.22,1,.36,1), translate 160ms cubic-bezier(.22,1,.36,1), scale 100ms ease-out;
     }
     [data-composer-predictions] [data-prediction-chip]:hover:not(:disabled) { translate: 0 -1px; }
-    [data-composer-predictions] button:not(:disabled):not([aria-disabled="true"]):active { scale: .965; }
+    [data-composer-predictions] button:not(:disabled):not([aria-disabled="true"]):active { scale: .98; }
     [data-composer-predictions] [data-prediction-refresh] {
       animation: occp-resolve 180ms cubic-bezier(.22,1,.36,1) backwards;
     }
@@ -47,9 +47,6 @@
     [data-composer-predictions][data-swap="out"] [data-prediction-chip] { animation: occp-out 60ms ease-in both; }
     [data-composer-predictions][data-swap="in"] [data-prediction-chip] { animation: occp-in 80ms ease-out both; }
   }
-  @container (max-width: 360px) {
-    [data-composer-predictions] [data-prediction-chip] { padding-inline: 5px; }
-  }
 
 .occp-mount { display: flex; flex-direction: column; min-width: 0; width: 100%; }
 .occp-native-composer { min-width: 0; }
@@ -58,37 +55,61 @@
   --foreground: var(--text, #e7e7eb);
   --ui-blue: var(--accent, #508bfc);
   --card: var(--panel, var(--bg, transparent));
-  box-sizing: border-box; container-type: inline-size; display: flex; flex-wrap: wrap;
-  min-width: 0; width: 100%; gap: 4px; align-items: center; padding: 4px;
-  font: 12px/1.35 system-ui, sans-serif; color: var(--ui-text-secondary);
+  box-sizing: border-box; container-type: inline-size; container-name: occp;
+  display: flex; flex-direction: column;
+  min-width: 0; width: 100%; gap: 6px; padding: 4px;
+  font: 12px/1.42 system-ui, sans-serif; color: var(--ui-text-secondary);
 }
 [data-composer-predictions][hidden], [data-composer-predictions] [hidden] { display: none !important; }
+[data-composer-predictions] .occp-bar {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 28px;
+}
+[data-composer-predictions] .occp-status { min-width: 0; font-size: 12px; }
 [data-composer-predictions] button { font: inherit; color: inherit; padding: 0; background: none; border: 0; cursor: pointer; }
 [data-composer-predictions] button:not(:disabled):hover { color: var(--foreground); }
 [data-composer-predictions] [data-prediction-toggle] { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 5px; flex: none; }
 [data-composer-predictions] [data-prediction-toggle][aria-checked="true"] { color: var(--ui-blue); }
 [data-composer-predictions] [data-prediction-toggle]:hover { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
-[data-composer-predictions] .occp-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; max-width: 100%; }
-[data-composer-predictions] .occp-chip-group { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+[data-composer-predictions] .occp-chips {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+  width: 100%; min-width: 0;
+}
+@container occp (min-width: 500px) {
+  [data-composer-predictions] .occp-chips[data-count="2"],
+  [data-composer-predictions] .occp-chips[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container occp (min-width: 660px) {
+  [data-composer-predictions] .occp-chips[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+[data-composer-predictions] .occp-chip-group { position: relative; display: flex; min-width: 0; width: 100%; }
 [data-composer-predictions] [data-prediction-chip] {
-  max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left;
+  display: flex; align-items: center; width: 100%; min-width: 0; min-height: 36px;
+  white-space: normal; text-align: left; line-height: 1.42;
   border-radius: 8px; border: .5px solid color-mix(in srgb,var(--ui-text-secondary) 18%,transparent);
-  padding: 6px 12px; background-color: color-mix(in srgb,var(--card) 38%,transparent);
+  padding: 7px 11px; background-color: color-mix(in srgb,var(--card) 38%,transparent);
   background-image: linear-gradient(145deg,color-mix(in srgb,var(--ui-text-secondary) 3%,transparent),transparent 65%);
   backdrop-filter: blur(12px) saturate(115%); background-clip: padding-box;
   box-shadow: inset 0 .5px 0 color-mix(in srgb,var(--foreground) 5%,transparent);
+}
+[data-composer-predictions] .occp-chip-text {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; word-break: break-word;
 }
 [data-composer-predictions] [data-prediction-chip]:disabled { cursor: default; }
 [data-composer-predictions] .occp-tooltip {
   position: absolute; inset-block-end: calc(100% + 6px); z-index: 20; inset-inline-start: 0;
   display: none; flex-direction: column; gap: 6px; width: max-content;
-  max-width: min(30ch,62vw); padding: 7px 9px; pointer-events: none;
+  max-width: min(36ch, 78vw); padding: 7px 9px; pointer-events: none;
   color: var(--foreground); background: var(--card,#242529); border-radius: 8px;
   box-shadow: 0 4px 16px #0004; text-align: start; overflow-wrap: anywhere;
 }
-[data-composer-predictions] [data-prediction-chip]:enabled:is(:hover,:focus-visible)+.occp-tooltip { display: flex; }
+[data-composer-predictions] [data-prediction-chip]:enabled:is(:focus-visible, [data-overflow="true"]:hover)+.occp-tooltip { display: flex; }
 [data-composer-predictions] .occp-tooltip small { opacity: .7; font-size: 10px; }
-[data-composer-predictions] .occp-guard { flex-basis: 100%; color: var(--foreground); }
+[data-composer-predictions] .occp-guard { width: 100%; color: var(--foreground); }
 
 /* In the pinned OpenClaw composer, the native parent supplies the single
    background, border, shadow and radii. The strip is an interior action row. */
@@ -100,16 +121,18 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  padding: 1px 10px 8px;
-  gap: 5px;
+  padding: 2px 10px 8px;
+  gap: 6px;
 }
+[data-occp-integrated] .occp-bar { min-height: 25px; }
 [data-occp-integrated] [data-prediction-toggle],
 [data-occp-integrated] [data-prediction-refresh] { min-height: 25px; height: 25px; }
 [data-occp-integrated] [data-prediction-chip] {
   backdrop-filter: none;
   background: color-mix(in srgb, var(--foreground) 3%, transparent);
   box-shadow: none;
-  padding: 4px 9px;
+  min-height: 34px;
+  padding: 6px 10px;
   border-radius: 7px;
   border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
 }
@@ -121,8 +144,8 @@
   border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
   box-shadow: 0 6px 18px #0003;
 }
-@container (max-width: 385px) {
-  [data-occp-integrated] .occp-chips { gap: 3px; }
-  [data-occp-integrated] [data-prediction-chip] { padding-inline: 5px; }
+@container occp (max-width: 385px) {
+  [data-occp-integrated] .occp-chips { gap: 5px; }
+  [data-occp-integrated] [data-prediction-chip] { padding: 6px 8px; }
   [data-occp-integrated] [data-prediction-refresh] { margin-inline-start: auto; }
 }
