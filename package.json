@@ -1,9 +1,25 @@
 {
-  "name": "openclaw-composer-predictions",
-  "version": "0.1.4",
+  "name": "@xuhuawork/openclaw-composer-predictions",
+  "version": "0.1.5",
   "description": "Context-aware next-step prompts for OpenClaw Control UI. Fills a draft, never sends.",
   "license": "MIT",
   "author": "xuhuawork",
+  "homepage": "https://github.com/xuhuawork/openclaw-composer-predictions#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xuhuawork/openclaw-composer-predictions.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xuhuawork/openclaw-composer-predictions/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "control-ui",
+    "composer",
+    "prompt-suggestions",
+    "productivity"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.19.0"
@@ -16,14 +32,17 @@
     "jsdom": "29.1.1"
   },
   "files": [
+    "assets",
     "dist",
     "openclaw.plugin.json",
     "README.md",
+    "README.zh-CN.md",
     "LICENSE",
     "src"
   ],
   "scripts": {
     "build": "openclaw plugins build",
+    "validate": "openclaw plugins validate --json",
     "test": "node --test",
     "preview": "node scripts/preview.mjs"
   },
@@ -33,7 +52,8 @@
     ],
     "controlUi": "./src/control-ui.js",
     "compat": {
-      "pluginApi": ">=2026.12.1"
+      "pluginApi": ">=2026.12.1",
+      "minGatewayVersion": "2026.12.1"
     },
     "build": {
       "openclawVersion": "2026.12.1"

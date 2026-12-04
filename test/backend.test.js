@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createPredictor, validateInput, method } from "../src/index.js";
-import { readTurn, parseSuggestions } from "../src/core.js";
+import { DEFAULT_SETTINGS, normalizeSettings, readTurn, parseSuggestions } from "../src/core.js";
 const fixture = {suggestions:[
   {label:"先验证结果",prompt:"请核对导出的镜头表。",kind:"verify"},
   {label:"修改分镜",prompt:"把第三场拆成三个镜头。",kind:"refine"},
@@ -100,4 +100,66 @@ test("configured Codex uses fresh isolated runtime without model/auth overrides"
  const h=harness();h.api.runtime.config.current=()=>({agents:{defaults:{model:{primary:"openai/gpt-5.6-terra"},models:{"openai/gpt-5.6-terra":{agentRuntime:{id:"codex"}}}}}});
  await h.predict({refresh:false});const p=h.state.calls[0];
  assert.equal(p.execution.mode,"isolated-agent-runtime");assert.equal(p.model,undefined);assert.equal(p.agentId,undefined);assert.equal(p.execution.authProfileId,undefined);
+});
+
+test("normalizes each settings field independently and strips unknown properties", () => {
+  for (const value of [undefined, null, "invalid", [], {}]) {
+    assert.deepEqual(normalizeSettings(value), DEFAULT_SETTINGS);
+  }
+  assert.deepEqual(normalizeSettings({
+    count:"2", layout:"two", lines:9, trigger:"manual", draftPolicy:"append",
+    showShortcutBadges:false, language:"ja", enabled:true, extra:"value",
+  }), {
+    count:4, layout:"two", lines:2, trigger:"manual", draftPolicy:"append",
+    showShortcutBadges:false, language:"auto",
+  });
+  const custom = {count:2, layout:"single", lines:0, trigger:"manual", draftPolicy:"replace", showShortcutBadges:false, language:"en"};
+  assert.deepEqual(normalizeSettings(custom), custom);
+});
+
+test("validates optional RPC settings and accepts old requests with neither field", () => {
+  const { params } = harness();
+  assert.deepEqual(validateInput(params), params);
+  for (const count of [0, 1, 5, 2.5, "2", null, undefined]) {
+    assert.throws(() => validateInput({...params, count}), /Invalid/);
+  }
+  for (const language of ["zh-CN", "ja", true, null, undefined]) {
+    assert.throws(() => validateInput({...params, language}), /Invalid/);
+  }
+});
+
+test("count drives the prompt, parser cap, and both cached and concurrent request isolation", async () => {
+  const h = harness();
+  h.api.runtime.llm.complete = async params => {
+    h.state.calls.push(params);
+    return {text:JSON.stringify(["one", "one", "two", "three", "four", "five"])};
+  };
+  const counts = [2, 3, 4, 2];
+  const results = await Promise.all(counts.map(count => h.predict({count})));
+  assert.deepEqual(results.map(result => result.suggestions.length), counts);
+  for (const [index, count] of [2, 3, 4].entries()) {
+    assert.match(h.state.calls[index].systemPrompt, new RegExp(`offer ${count} distinct`));
+  }
+  assert.equal((await h.predict({count:2})).suggestions.length, 2);
+  assert.equal((await h.predict()).suggestions.length, 4);
+  assert.equal(h.state.calls.length, 3);
+  await h.predict({count:2, refresh:true});
+  assert.equal(h.state.calls.length, 4);
+});
+
+test("language overrides user prose and isolates cache entries by requested language", async () => {
+  const h = harness();
+  assert.equal((await h.predict()).locale, "zh-CN");
+  assert.match(h.state.calls[0].systemPrompt, /matching the user's Simplified Chinese or Traditional Chinese/);
+  assert.equal((await h.predict({language:"en"})).locale, "en");
+  assert.match(h.state.calls[1].systemPrompt, /point of view in English/);
+  assert.equal((await h.predict({language:"zh"})).locale, "zh-CN");
+  assert.match(h.state.calls[2].systemPrompt, /point of view in Simplified Chinese \(中文\)/);
+  await h.predict({language:"auto"});
+  await h.predict({language:"en"});
+  await h.predict({language:"zh"});
+  assert.equal(h.state.calls.length, 3);
+  h.state.messages[0].content = "Please organize the shot list.";
+  await h.predict({language:"zh"});
+  assert.match(h.state.calls[3].systemPrompt, /point of view in Simplified Chinese/);
 });

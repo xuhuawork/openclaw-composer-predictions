@@ -19,12 +19,13 @@
 | :--- | :--- | :--- | :--- |
 | **Hermes Desktop** | [`xuhuawork/hermes-composer-predictions`](https://github.com/xuhuawork/hermes-composer-predictions) | `v0.3.1` | Hermes 官方插件目录 · Awesome Hermes（EN & ZH） |
 | **DeepSeek Harness (DSH)** | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.3` | Awesome DSH Plugin · DSH Hub 已验证 · dsh.so 低风险 |
-| **OpenClaw（`2026.12.1`）**（本仓） | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | `v0.1.4` | 原生 Control UI 替换插件 · 本地已验收通过 |
+| **OpenClaw（`2026.12.1`）**（本仓） | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | `v0.1.5` | ClawHub 代码插件 · 原生 Control UI 替换插件 · 33/33 测试 |
 
-## v0.1.4 更新亮点
+## v0.1.5 更新亮点
 
-- **直出两行完整提示词卡片（所见即所得）：** 每轮回复后提供最多 4 张 1–2 行完整可执行提示词卡片（中文约 15–42 字 / 英文 8–22 词），双列自适应网格排布（窄屏 `<500px` 自动切单列），点击或快捷键直接填入草稿；仅在超两行或键盘聚焦时自动浮出全文气泡。
-- **三端体验对齐：** 统一 `I✦` 开关、四维意图（追问 / 精修 / 执行 / 验证）与 5 秒防误覆盖锁契约。
+- **内置预测设置弹窗：** 支持直接在输入框栏切换建议数量（`2 / 3 / 4`）、卡片布局（`自动 / 单列 / 双列`）、显示行数（`1 / 2 / 全文`）、触发方式（`自动 / 手动`）、草稿写入策略（`确认 / 替换 / 追加`）、输出语言（`自动 / 中文 / EN`）与快捷键提示开关。
+- **全键盘卡片漫游：** 空草稿状态支持 `Tab / ← / → / Esc` 轮换与采用建议，卡片聚焦支持方向键与 `Home / End`，与 `Option/Alt + 1~4` / `Option/Alt + R` 协同且不干扰输入法。
+- **ClawHub 规范发布准备：** 对齐 `@xuhuawork/openclaw-composer-predictions` 包名、`assets/icon.png` 目录图标与 `productivity` 分类，`33/33` 项测试全部通过。
 
 ## 兼容性与权限边界
 
@@ -33,13 +34,19 @@
 
 ## 快速安装
 
-先备份目标网关配置，再使用目标版本 CLI：
+先备份目标网关配置，再通过 OpenClaw `2026.12.1` CLI 从 ClawHub 安装：
 
 ```sh
-openclaw plugins install ./releases/openclaw-composer-predictions-0.1.4.tgz --force --accept-capabilities
+openclaw plugins install @xuhuawork/openclaw-composer-predictions
 ```
 
-> 这两个标志分别确认已审阅本地包来源/替换旧包，以及声明的能力；它们不会把插件标记为官方可信插件。
+或从本地 Release 归档安装：
+
+```sh
+openclaw plugins install ./releases/openclaw-composer-predictions-0.1.5.tgz --force --accept-capabilities
+```
+
+> 本地安装的两个标志分别确认已审阅本地包来源/替换旧包，以及声明的能力；它们不会把插件标记为官方可信插件。
 
 重启目标网关后，在 Control UI **「设置 → 插件 → 高级 → 自定义界面 → 消息编辑器」** 选择 **Composer Predictions**，返回聊天页点击 **`I✦`** 输入预测开关即可。
 
@@ -52,7 +59,7 @@ openclaw plugins install ./releases/openclaw-composer-predictions-0.1.4.tgz --fo
 
 ## 开发与验收
 
-Node.js 版本按宿主 `2026.12.1` 要求（`>=22.19.0`），安装依赖后运行 `npm run build`（官方 `openclaw plugins build`）及 `npm test`（`18/18` 通过）。本机验收详情另见 [docs/验收报告-v0.1.3.md](./docs/验收报告-v0.1.3.md)。
+Node.js 版本按宿主 `2026.12.1` 要求（`>=22.19.0`），安装依赖后运行 `npm run build`（官方 `openclaw plugins build`）、`npm run validate` 及 `npm test`（`33/33` 通过）。本机验收详情另见 [docs/验收报告-v0.1.3.md](./docs/验收报告-v0.1.3.md)。
 
 ---
 

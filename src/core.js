@@ -1,5 +1,25 @@
 // Adapted from xuhuawork/hermes-composer-predictions at 5e2eb53 (MIT).
-const MAX_CHOICES = 4
+export const SETTINGS_OPTIONS = {
+  count: [2, 3, 4],
+  layout: ['auto', 'single', 'two'],
+  lines: [1, 2, 0],
+  trigger: ['auto', 'manual'],
+  draftPolicy: ['confirm', 'replace', 'append'],
+  language: ['auto', 'zh', 'en'],
+}
+export const DEFAULT_SETTINGS = Object.freeze({
+  count: 4, layout: 'auto', lines: 2, trigger: 'auto',
+  draftPolicy: 'confirm', showShortcutBadges: true, language: 'auto',
+})
+
+export function normalizeSettings(value) {
+  const settings = { ...DEFAULT_SETTINGS }
+  for (const [key, options] of Object.entries(SETTINGS_OPTIONS)) {
+    if (options.includes(value?.[key])) settings[key] = value[key]
+  }
+  if (typeof value?.showShortcutBadges === 'boolean') settings.showShortcutBadges = value.showShortcutBadges
+  return settings
+}
 
 function messageText(message) {
   const value = message?.content ?? message?.text
@@ -36,13 +56,14 @@ function latestUserLanguage(messages) {
   return null
 }
 
-function followUpInstructions(language) {
+function followUpInstructions(language, count = DEFAULT_SETTINGS.count) {
   const target = language === 'auto'
     ? 'the language of the most recent USER message with identifiable prose (ignore code, quotes and symbols; use English if no such prose is visible)'
-    : language === 'Chinese' ? "Chinese, matching the user's Simplified Chinese or Traditional Chinese writing" : language ?? 'English'
+    : language === 'Chinese' ? "Chinese, matching the user's Simplified Chinese or Traditional Chinese writing"
+    : language === 'zh' ? 'Simplified Chinese (中文)' : language === 'en' ? 'English' : language ?? 'English'
   return `You generate concise next-step prompts for a user of an AI agent.
 
-Using only the visible conversation supplied below, offer ${MAX_CHOICES} distinct messages that the user could naturally send next. Return fewer if there are not that many useful, grounded choices; never pad the list.
+Using only the visible conversation supplied below, offer ${count} distinct messages that the user could naturally send next. Return fewer if there are not that many useful, grounded choices; never pad the list.
 
 Rules:
 - Write every suggestion from the user's point of view in ${target}. Do not switch to the assistant's language or the majority language of earlier turns.
@@ -100,7 +121,7 @@ function readTurn(messages, scoped) {
   return { conversation: selected.join('\n\n'), fingerprint }
 }
 
-function parseSuggestions(raw) {
+function parseSuggestions(raw, count = DEFAULT_SETTINGS.count) {
   let text = String(raw ?? '').trim()
 
   if (text.startsWith('```')) {
@@ -144,7 +165,7 @@ function parseSuggestions(raw) {
       kind: ['ask', 'refine', 'action', 'verify'].includes(candidate?.kind) ? candidate.kind : 'ask'
     })
 
-    if (suggestions.length === MAX_CHOICES) {
+    if (suggestions.length === count) {
       break
     }
   }

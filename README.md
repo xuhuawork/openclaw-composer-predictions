@@ -3,14 +3,14 @@
 **Native Control UI next-step prompt prediction plugin for OpenClaw `2026.12.1` — part of the Composer Predictions sister suite.**  
 **OpenClaw `2026.12.1` 原生 Control UI 输入框预测插件——与 Hermes 官方目录插件、DeepSeek Harness 插件一脉相承的三端姐妹套件成员。**
 
-[**v0.1.4 Release**](https://github.com/xuhuawork/openclaw-composer-predictions/releases/tag/v0.1.4) · [**Local Verification Report**](./docs/验收报告-v0.1.3.md) · [**⭐ Star on GitHub**](https://github.com/xuhuawork/openclaw-composer-predictions) · [**English ↓**](#english) · [**简体中文 ↓**](#简体中文)
+[**v0.1.5 Release**](https://github.com/xuhuawork/openclaw-composer-predictions/releases/tag/v0.1.5) · [**Local Verification Report**](./docs/验收报告-v0.1.3.md) · [**⭐ Star on GitHub**](https://github.com/xuhuawork/openclaw-composer-predictions) · [**English ↓**](#english) · [**简体中文 ↓**](#简体中文)
 
 [![GitHub Stars](https://img.shields.io/github/stars/xuhuawork/openclaw-composer-predictions?style=social)](https://github.com/xuhuawork/openclaw-composer-predictions) [![OpenClaw 2026.12.1](https://img.shields.io/badge/OpenClaw-2026.12.1%20Native%20UI-e14b3c)](https://github.com/xuhuawork/openclaw-composer-predictions) [![Hermes Sister Plugin](https://img.shields.io/badge/Hermes%20Desktop-Official%20Catalog-16a34a)](https://github.com/xuhuawork/hermes-composer-predictions) [![DeepSeek Harness Sister Plugin](https://img.shields.io/badge/DeepSeek%20Harness-Sister%20Plugin-4d6bfe)](https://github.com/xuhuawork/dsh-composer-predictions) [![Feedback & Issues](https://img.shields.io/badge/Feedback-GitHub%20Issues-2563eb)](https://github.com/xuhuawork/openclaw-composer-predictions/issues)
 
 ![OpenClaw Composer Predictions inside Control UI (Dark theme · 2-line full-prompt cards)](./docs/screenshots/composer-predictions.png)
 
-> **Direct 2-line full-prompt cards · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Ephemeral opt-in · Single-agent authenticated dispatch · 18/18 tests**  
-> **直出两行完整提示词卡片 · 仅填可编辑草稿（绝不自动发送）· 5 秒防误覆盖锁 · 0B 主会话缓存污染 · 默认关闭按需开启 · 单代理鉴权转发 · 18/18 测试通过**
+> **Direct 2-line full-prompt cards · Prediction settings popover · Tab/Arrow/Esc keyboard flow · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Ephemeral opt-in · 33/33 tests**  
+> **直出两行完整提示词卡片 · 内置预测设置弹窗 · Tab/方向键/Esc 键盘漫游 · 仅填可编辑草稿（绝不自动发送）· 5 秒防误覆盖锁 · 0B 主会话缓存污染 · 默认关闭按需开启 · 33/33 测试通过**
 
 <details>
 <summary>Light theme / Chinese UI preview · 亮色 / 中文界面高清预览</summary>
@@ -25,7 +25,7 @@
 | :--- | :--- | :--- | :--- |
 | **Hermes Desktop** | [`xuhuawork/hermes-composer-predictions`](https://github.com/xuhuawork/hermes-composer-predictions) | `v0.3.1` | Official Hermes Plugin Catalog · Awesome Hermes (EN & ZH) |
 | **DeepSeek Harness (DSH)** | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.3` | Awesome DSH Plugin · DSH Hub Verified · dsh.so Low Risk |
-| **OpenClaw (`2026.12.1`)** *(this repo)* | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | `v0.1.4` | Native Control UI Replacement · Verified Local Package |
+| **OpenClaw (`2026.12.1`)** *(this repo)* | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | `v0.1.5` | ClawHub Code Plugin · Native Control UI Replacement · 33/33 Tests |
 
 ---
 
@@ -33,20 +33,27 @@
 
 ## English
 
-### What's new in v0.1.4
+### What's new in v0.1.5
 
-- **Direct 2-line full-prompt prediction cards (WYSIWYG):** Replaces truncated short labels with up to 4 complete, ready-to-send 1–2 line prompt cards (`15–42` Chinese characters or `8–22` English words) in a responsive 2-column grid (automatically stacks to 1 column below `500px`). Overflow tooltips appear automatically only when text exceeds 2 lines or on keyboard focus.
-- **Sister-suite parity:** Aligned card layout, prompt schema, and `I✦` interaction semantics with Hermes (`v0.3.1`) and DeepSeek Harness (`v0.2.3`).
+- **Prediction Settings Popover:** Configure suggestion count (`2 / 3 / 4`), layout (`Auto / 1-col / 2-col`), card line clamp (`1 / 2 / Full`), trigger mode (`Auto / Manual`), draft write policy (`Confirm / Replace / Append`), output language (`Auto / 中文 / EN`), and shortcut badge visibility directly from the composer bar.
+- **Full Keyboard Card Navigation:** Cycle and accept predictions with `Tab`, `← / →`, `Home / End`, and `Esc` directly from an empty composer or focused cards without disrupting IME composition or auto-sending, alongside `Option/Alt + 1..4` and `Option/Alt + R`.
+- **ClawHub Packaging & Branding:** Scoped package `@xuhuawork/openclaw-composer-predictions`, portable `assets/icon.png` catalog artwork, `productivity` manifest category, and `33/33` unit & Control UI tests passing.
 
 ### Quick Install
 
-Back up your target gateway configuration first, then install via the OpenClaw `2026.12.1` CLI:
+Back up your target gateway configuration first, then install via the OpenClaw `2026.12.1` CLI from ClawHub:
 
 ```sh
-openclaw plugins install ./releases/openclaw-composer-predictions-0.1.4.tgz --force --accept-capabilities
+openclaw plugins install @xuhuawork/openclaw-composer-predictions
 ```
 
-> **Flag transparency:** `--force` and `--accept-capabilities` confirm that you have reviewed the local package source/replacement and its declared capabilities; they do **not** mark the plugin as an officially trusted plugin.
+Or install from a local release tarball after reviewing the package source:
+
+```sh
+openclaw plugins install ./releases/openclaw-composer-predictions-0.1.5.tgz --force --accept-capabilities
+```
+
+> **Flag transparency:** Local archive installs with `--force --accept-capabilities` confirm that you have reviewed the local package source/replacement and its declared capabilities; they do **not** mark the plugin as an officially trusted plugin.
 
 After restarting the gateway:
 1. Open Control UI → **Settings → Plugins → Advanced → Custom UI → Message Composer** and select **Composer Predictions**.
@@ -83,10 +90,11 @@ After restarting the gateway:
 
 ## 简体中文
 
-### v0.1.4 更新亮点
+### v0.1.5 更新亮点
 
-- **所见即所得，直出两行完整提示词卡片：** 将旧版短标签升级为最多 4 张 1–2 行完整可执行提示词卡片（中文约 15–42 字 / 英文 8–22 词），响应式双列排布（宽度 `<500px` 自动切单列），扫一眼即可决定，无需悬停猜词；仅在超出两行或键盘聚焦时自动显示完整提示气泡。
-- **三端交互与协议统一：** 与 Hermes（`v0.3.1`）、DeepSeek Harness（`v0.2.3`）对齐提示词结构、卡片密度与 `I✦` 视觉语言。独立中文说明另见 [README.zh-CN.md](./README.zh-CN.md)。
+- **内置预测设置弹窗：** 直接在输入框工具条中按需切换建议数量（`2 / 3 / 4`）、卡片布局（`自动 / 单列 / 双列`）、显示行数（`1 / 2 / 全文`）、触发方式（`自动 / 手动`）、草稿写入策略（`确认 / 替换 / 追加`）、输出语言（`自动 / 中文 / EN`）与快捷键徽标显隐。
+- **全键盘卡片漫游：** 空草稿状态下支持 `Tab / ← / → / Esc` 轮换、确认与取消候选，聚焦卡片支持方向键与 `Home / End`，全程不干扰输入法组合键，与 `Option/Alt + 1~4` / `Option/Alt + R` 协同工作。
+- **ClawHub 规范打包与 33 项测试：** 补齐 `@xuhuawork/openclaw-composer-predictions` 作用域包名、`assets/icon.png` 目录图标与 `productivity` 分类声明，全量 `33/33` 单元与 Control UI 测试通过。
 
 ### 兼容性与权限边界
 
@@ -95,13 +103,19 @@ After restarting the gateway:
 
 ### 快速安装与使用
 
-先备份目标网关配置，再使用目标版本 CLI 安装：
+先备份目标网关配置，再通过 OpenClaw `2026.12.1` CLI 从 ClawHub 安装：
 
 ```sh
-openclaw plugins install ./releases/openclaw-composer-predictions-0.1.4.tgz --force --accept-capabilities
+openclaw plugins install @xuhuawork/openclaw-composer-predictions
 ```
 
-> 以上两个标志分别确认已审阅本地包来源/替换旧包以及声明的能力，**不会**把插件标记为官方可信插件。
+或审阅源码后从本地 Release 归档安装：
+
+```sh
+openclaw plugins install ./releases/openclaw-composer-predictions-0.1.5.tgz --force --accept-capabilities
+```
+
+> 本地安装的两个标志分别确认已审阅本地包来源/替换旧包以及声明的能力，**不会**把插件标记为官方可信插件。
 
 重启目标网关后，在 Control UI **「设置 → 插件 → 高级 → 自定义界面 → 消息编辑器」** 选择 **Composer Predictions**，返回聊天页点击左侧 **`I✦`** 输入预测开关即可使用：
 
@@ -118,7 +132,8 @@ Node.js 版本按宿主 `2026.12.1` 要求（`>=22.19.0`）：
 ```sh
 npm install
 npm run build   # official `openclaw plugins build`
-npm test        # 18/18 unit & Control UI tests passing
+npm run validate
+npm test        # 33/33 unit & Control UI tests passing
 ```
 
 > 本包不包含本地验收模型、网关凭据、用户配置或测试会话。本机真网关验收记录另见 [docs/验收报告-v0.1.3.md](./docs/验收报告-v0.1.3.md)（本地固定响应模型只能证明真实网关与 UI 链路，不能证明外部真实模型的建议质量或认证可用性）。

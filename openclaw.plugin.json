@@ -2,7 +2,10 @@
   "id": "openclaw-composer-predictions",
   "name": "OpenClaw Composer Predictions",
   "description": "Context-aware next-step prompts for the Control UI.",
-  "version": "0.1.4",
+  "version": "0.1.5",
+  "categories": [
+    "productivity"
+  ],
   "activation": {
     "onStartup": true
   },
@@ -15,9 +18,9 @@
     "replacement"
   ],
   "controlUi": {
-    "entry": "dist/control-ui/c8986b53811445b99960269fcf6be8b9da5cbda3b8c3336e63d836df941603d1/index.js",
+    "entry": "dist/control-ui/a0f87211514c2851b9935d7109337d6a87afc32d9c228ff5478d3b9055220cb1/index.js",
     "styles": [
-      "dist/control-ui/c8986b53811445b99960269fcf6be8b9da5cbda3b8c3336e63d836df941603d1/index.css"
+      "dist/control-ui/a0f87211514c2851b9935d7109337d6a87afc32d9c228ff5478d3b9055220cb1/index.css"
     ]
   },
   "contracts": {
